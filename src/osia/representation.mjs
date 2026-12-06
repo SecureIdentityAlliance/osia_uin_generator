@@ -16,21 +16,26 @@ let signer = null;
 
 async function getSigner() {
   if (signer) return signer;
-  const pem = process.env.OSIA_SIGNING_KEY;
+  // Accept a single-line PEM with escaped newlines (as OSIA_JWT_PUBLIC_KEY does).
+  const pem = process.env.OSIA_SIGNING_KEY ? process.env.OSIA_SIGNING_KEY.replace(/\\n/g, '\n') : '';
   let privateKey;
   let alg;
   let ephemeral = false;
+  let publicKeyObj;
   if (pem) {
     const keyObj = crypto.createPrivateKey(pem);
     alg = keyObj.asymmetricKeyType === 'ed25519' ? 'EdDSA' : 'ES256';
     privateKey = await importPKCS8(pem, alg);
+    publicKeyObj = crypto.createPublicKey(keyObj);
   } else {
     alg = 'ES256';
-    ({ privateKey } = await generateKeyPair(alg, { extractable: true }));
+    let publicKey;
+    ({ privateKey, publicKey } = await generateKeyPair(alg));
+    publicKeyObj = publicKey;
     ephemeral = true;
     console.warn('[osia] OSIA_SIGNING_KEY not set: JWT outputs use an ephemeral ES256 key');
   }
-  const publicJwk = await exportJWK(crypto.createPublicKey(crypto.KeyObject.from(privateKey)));
+  const publicJwk = await exportJWK(publicKeyObj);
   const kid = process.env.OSIA_SIGNING_KID || (await calculateJwkThumbprint(publicJwk));
   signer = { privateKey, alg, kid, publicJwk: { ...publicJwk, kid }, ephemeral };
   return signer;

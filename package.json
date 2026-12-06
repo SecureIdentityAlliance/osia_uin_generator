@@ -5,10 +5,10 @@
   "type": "module",
   "main": "src/uinGenerator.mjs",
   "engines": {
-    "node": ">=20.20.0 <21"
+    "node": ">=24.11.0 <25"
   },
   "scripts": {
-    "test": "node src/test.mjs && node --test test/osia.unit.test.mjs",
+    "test": "node src/test.mjs && node --test test/osia.unit.test.mjs test/security.unit.test.mjs",
     "test:db": "node src/testDb.mjs",
     "test:api": "node --test test/osia.api.test.mjs",
     "lint:api": "npx -y @redocly/cli@2 lint api/uin.yaml",
@@ -39,7 +39,9 @@
     "yaml": "^2.9.1"
   },
   "overrides": {
-    "lodash": "^4.17.24",
-    "path-to-regexp": "^0.1.13"
+    "qs": "~6.16.2"
+  },
+  "allowScripts": {
+    "pkcs11js@2.1.6": true
   }
 }
